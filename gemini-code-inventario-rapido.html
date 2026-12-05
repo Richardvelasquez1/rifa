@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Inventario Rápido Bodega</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #f57c00;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .header-top h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .bcv-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .patrimonio-box {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .patrimonio-item span {
+      display: block;
+      font-size: 0.75rem;
+      opacity: 0.85;
+      text-transform: uppercase;
+    }
+
+    .patrimonio-item strong {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .btn-scan {
+      width: 100%;
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(245, 124, 0, 0.3);
+    }
+
+    .btn-scan:active {
+      transform: scale(0.98);
+    }
+
+    #scanner-wrapper {
+      display: none;
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+
+    #reader {
+      width: 100%;
+    }
+
+    .scanner-controls {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background: #111;
+    }
+
+    .btn-small {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-torch {
+      background: #eab308;
+      color: #000;
+    }
+
+    .btn-close-cam {
+      background: var(--danger);
+      color: white;
+    }
+
+    .status-bar {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .status-loading {
+      display: block;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .status-found {
+      display: block;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-new {
+      display: block;
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .form-group {
+      margin-top: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(27, 94, 32, 0.15);
+    }
+
+    .btn-search-code {
+      background: var(--info);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-save {
+      width: 100%;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 14px;
+      cursor: pointer;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .list-header h2 {
+      font-size: 1rem;
+    }
+
+    .count-pill {
+      background: #e5e7eb;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .product-item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .product-item:last-child {
+      border-bottom: none;
+    }
+
+    .product-info h3 {
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .product-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .product-numbers {
+      text-align: right;
+      min-width: 95px;
+    }
+
+    .product-subtotal {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 0.98rem;
+    }
+
+    .product-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+      justify-content: flex-end;
+    }
+
+    .btn-icon {
+      border: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .backup-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid #d1d5db;
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>📦 Inventario Bodega</h1>
+      <button class="bcv-badge" onclick="cambiarTasaBCV()">BCV: <span id="tasa-display">0.00</span> Bs.</button>
+    </div>
+    <div class="patrimonio-box">
+      <div class="patrimonio-item">
+        <span>Patrimonio USD</span>
+        <strong id="total-usd">$0.00</strong>
+      </div>
+      <div class="patrimonio-item">
+        <span>Total Bolívares</span>
+        <strong id="total-bs">Bs. 0.00</strong>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <button class="btn-scan" onclick="iniciarEscaner()">
+        📷 Escanear Código de Barra
+      </button>
+
+      <div id="scanner-wrapper">
+        <div id="reader"></div>
+        <div class="scanner-controls">
+          <button class="btn-small btn-torch" id="btn-torch" onclick="alternarLinterna()">🔦 Linterna</button>
+          <button class="btn-small btn-close-cam" onclick="detenerEscaner()">✖ Cerrar Cámara</button>
+        </div>
+      </div>
+
+      <div id="status-bar" class="status-bar"></div>
+
+      <div class="form-group">
+        <label for="codigo">Código de Barras (EAN / UPC)</label>
+        <div class="input-row">
+          <input type="text" id="codigo" inputmode="numeric" placeholder="Ej: 7591002000745" />
+          <button class="btn-search-code" onclick="buscarProductoManual()">🔍 Buscar</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="nombre">Nombre del Producto</label>
+        <input type="text" id="nombre" placeholder="Ej: Aceite Mazeite 1L" />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="cantidad">Cantidad en Estante</label>
+          <input type="number" id="cantidad" inputmode="numeric" min="0" step="1" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label for="precio">Precio Venta ($ Ref.)</label>
+          <input type="number" id="precio" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+
+      <button class="btn-save" onclick="guardarProducto()">💾 Guardar en Inventario</button>
+    </div>
+
+    <div class="card">
+      <div class="list-header">
+        <h2>Productos en Estante</h2>
+        <span class="count-pill" id="total-items">0 ítems</span>
+      </div>
+
+      <input type="text" id="filtro" placeholder="🔎 Filtrar por nombre o código..." oninput="renderizarInventario()" style="margin-bottom: 10px;" />
+
+      <div id="lista-productos"></div>
+
+      <div class="backup-bar">
+        <button class="btn-outline" onclick="exportarCSV()">📊 Excel CSV</button>
+        <button class="btn-outline" onclick="exportarJSON()">💾 Guardar JSON</button>
+        <button class="btn-outline" onclick="document.getElementById('import-file').click()">📂 Cargar JSON</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarJSON(event)" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Catálogo base precargado de productos en Venezuela (prefijo 759)
+    const CATALOGO_VENEZUELA = {
+      "7591002000745": "Aceite Mazeite 1L",
+      "7591016001105": "Mayonesa Mavesa 445g",
+      "7591016001112": "Mayonesa Mavesa 910g",
+      "7591016001099": "Mayonesa Mavesa 175g",
+      "7591016002010": "Margarina Mavesa 500g",
+      "7591016002003": "Margarina Mavesa 250g",
+      "7591001000106": "Harina P.A.N. Blanca 1kg",
+      "7591001000113": "Harina P.A.N. Amarilla 1kg",
+      "7591001002018": "Arroz Primor Clásico 1kg",
+      "7591001003015": "Pasta Primor Vermicelli 1kg",
+      "7591125000105": "Arroz Mary Tradicional 1kg",
+      "7591032001011": "Salsa de Tomate Pampero 397g",
+      "7591065001019": "Café Madrid Molido 500g",
+      "7591065001026": "Café Madrid Molido 250g",
+      "7591004001018": "Leche en Polvo La Campiña 900g"
+    };
+
+    const STORAGE_KEY = "bodega_inventario_ve_v1";
+    const DICCIONARIO_KEY = "bodega_diccionario_local_v1";
+    const TASA_KEY = "bodega_tasa_bcv_v1";
+
+    let inventario = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    let diccionarioLocal = JSON.parse(localStorage.getItem(DICCIONARIO_KEY)) || {};
+    let tasaBCV = parseFloat(localStorage.getItem(TASA_KEY)) || 50.00;
+    let html5QrCode = null;
+    let linternaActiva = false;
+
+    document.getElementById("tasa-display").textContent = tasaBCV.toFixed(2);
+    renderizarInventario();
+
+    function emitirPitido() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1200, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate(100);
+    }
+
+    async function iniciarEscaner() {
+      const wrapper = document.getElementById("scanner-wrapper");
+      wrapper.style.display = "block";
+      linternaActiva = false;
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode("reader");
+      }
+
+      const config = {
+        fps: 12,
+        qrbox: { width: 260, height: 140 },
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,
+          Html5QrcodeSupportedFormats.CODE_128
+        ]
+      };
+
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          config,
+          (decodedText) => {
+            emitirPitido();
+            detenerEscaner();
+            procesarCodigo(decodedText.trim());
+          }
+        );
+      } catch (err) {
+        mostrarEstado("No se pudo abrir la cámara. Verifica permisos o ingresa el código manual.", "status-new");
+        wrapper.style.display = "none";
+      }
+    }
+
+    async function detenerEscaner() {
+      const wrapper = document.getElementById("scanner-wrapper");
+      if (html5QrCode && html5QrCode.isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+      }
+      wrapper.style.display = "none";
+    }
+
+    async function alternarLinterna() {
+      if (!html5QrCode || !html5QrCode.isScanning) return;
+      try {
+        linternaActiva = !linternaActiva;
+        await html5QrCode.applyVideoConstraints({
+          advanced: [{ torch: linternaActiva }]
+        });
+      } catch (e) {
+        alert("La linterna no está disponible en este navegador.");
+      }
+    }
+
+    function buscarProductoManual() {
+      const code = document.getElementById("codigo").value.trim();
+      if (!code) {
+        alert("Escribe o escanea un código de barras primero.");
+        return;
+      }
+      procesarCodigo(code);
+    }
+
+    function obtenerVariantesCodigo(codigo) {
+      const limpio = codigo.replace(/\D/g, "");
+      const variantes = [limpio];
+      if (limpio.length === 12) {
+        variantes.push("0" + limpio);
+      } else if (limpio.length === 13 && limpio.startsWith("0")) {
+        variantes.push(limpio.substring(1));
+      }
+      return variantes;
+    }
+
+    // Consulta con límite de tiempo (3 segundos) para que no se quede pegado con mala señal
+    async function consultarEndpointConTimeout(url, ms = 3000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data.status === 1 && data.product) {
+          const p = data.product;
+          const nombreProd = p.product_name_es || p.product_name || p.generic_name || "";
+          const marca = p.brands ? ` (${p.brands.split(",")[0].trim()})` : "";
+          const cantEnvase = p.quantity ? ` ${p.quantity}` : "";
+          if (nombreProd) {
+            return `${nombreProd}${marca}${cantEnvase}`.trim();
+          }
+        }
+      } catch (e) {
+        clearTimeout(timer);
+      }
+      return null;
+    }
+
+    async function procesarCodigo(codigoRaw) {
+      const variantes = obtenerVariantesCodigo(codigoRaw);
+      const codigoPrincipal = variantes[0];
+      document.getElementById("codigo").value = codigoPrincipal;
+
+      // 1. Revisar en inventario actual
+      for (const v of variantes) {
+        if (inventario[v]) {
+          document.getElementById("codigo").value = v;
+          document.getElementById("nombre").value = inventario[v].nombre;
+          document.getElementById("cantidad").value = inventario[v].cantidad;
+          document.getElementById("precio").value = inventario[v].precio;
+          mostrarEstado(`✔ En tu inventario (${v}): puedes editar cantidad o precio.`, "status-found");
+          document.getElementById("cantidad").focus();
+          return;
+        }
+      }
+
+      // 2. Revisar en diccionario aprendido por el usuario + catálogo Venezuela
+      for (const v of variantes) {
+        const nombreGuardado = diccionarioLocal[v] || CATALOGO_VENEZUELA[v];
+        if (nombreGuardado) {
+          document.getElementById("codigo").value = v;
+          document.getElementById("nombre").value = nombreGuardado;
+          document.getElementById("cantidad").value = "";
+          document.getElementById("precio").value = "";
+          mostrarEstado(`🇻🇪 Detectado al instante (${v})`, "status-found");
+          document.getElementById("cantidad").focus();
+          return;
+        }
+      }
+
+      // 3. Buscar en paralelo en APIs externas con timeout de 3 segundos
+      mostrarEstado(`⏳ Buscando código ${codigoPrincipal} en red (máx. 3s)...`, "status-loading");
+      document.getElementById("nombre").value = "";
+      document.getElementById("cantidad").value = "";
+      document.getElementById("precio").value = "";
+
+      const endpoints = [
+        "https://ve.openfoodfacts.org/api/v2/product/",
+        "https://world.openfoodfacts.org/api/v2/product/",
+        "https://world.openproductsfacts.org/api/v2/product/"
+      ];
+
+      const promesas = [];
+      for (const v of variantes) {
+        for (const base of endpoints) {
+          promesas.push(
+            consultarEndpointConTimeout(`${base}${v}.json`, 3000).then((nombre) => {
+              if (nombre) return { codigo: v, nombre };
+              throw new Error("No encontrado");
+            })
+          );
+        }
+      }
+
+      try {
+        const hallado = await Promise.any(promesas);
+        document.getElementById("codigo").value = hallado.codigo;
+        document.getElementById("nombre").value = hallado.nombre;
+        // Guardar en diccionario local para futuras lecturas offline
+        diccionarioLocal[hallado.codigo] = hallado.nombre;
+        localStorage.setItem(DICCIONARIO_KEY, JSON.stringify(diccionarioLocal));
+        mostrarEstado(`🌐 Encontrado en línea (${hallado.codigo})`, "status-found");
+        document.getElementById("cantidad").focus();
+      } catch (e) {
+        mostrarEstado(`⚠️ Código ${codigoPrincipal} nuevo. Escribe el nombre una vez y quedará guardado.`, "status-new");
+        document.getElementById("nombre").focus();
+      }
+    }
+
+    function mostrarEstado(mensaje, clase) {
+      const bar = document.getElementById("status-bar");
+      bar.textContent = mensaje;
+      bar.className = "status-bar " + clase;
+    }
+
+    function guardarProducto() {
+      const codigo = document.getElementById("codigo").value.trim();
+      const nombre = document.getElementById("nombre").value.trim();
+      const cantidad = parseFloat(document.getElementById("cantidad").value);
+      const precio = parseFloat(document.getElementById("precio").value);
+
+      if (!codigo || !nombre) {
+        alert("Debes ingresar el código y el nombre del producto.");
+        return;
+      }
+      if (isNaN(cantidad) || cantidad < 0 || isNaN(precio) || precio < 0) {
+        alert("Ingresa una cantidad y un precio válidos.");
+        return;
+      }
+
+      inventario[codigo] = {
+        codigo,
+        nombre,
+        cantidad,
+        precio,
+        actualizado: new Date().toLocaleDateString("es-VE")
+      };
+
+      // Aprender código en el diccionario local del teléfono
+      diccionarioLocal[codigo] = nombre;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inventario));
+      localStorage.setItem(DICCIONARIO_KEY, JSON.stringify(diccionarioLocal));
+
+      document.getElementById("codigo").value = "";
+      document.getElementById("nombre").value = "";
+      document.getElementById("cantidad").value = "";
+      document.getElementById("precio").value = "";
+      mostrarEstado(`✅ "${nombre}" guardado en el inventario.`, "status-found");
+
+      renderizarInventario();
+    }
+
+    function editarProducto(codigo) {
+      const item = inventario[codigo];
+      if (!item) return;
+      document.getElementById("codigo").value = item.codigo;
+      document.getElementById("nombre").value = item.nombre;
+      document.getElementById("cantidad").value = item.cantidad;
+      document.getElementById("precio").value = item.precio;
+      mostrarEstado(`✏️ Editando: ${item.nombre}`, "status-loading");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function eliminarProducto(codigo) {
+      const item = inventario[codigo];
+      if (!item) return;
+      if (confirm(`¿Eliminar "${item.nombre}" del inventario?`)) {
+        delete inventario[codigo];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventario));
+        renderizarInventario();
+      }
+    }
+
+    function cambiarTasaBCV() {
+      const nueva = prompt("Ingresa la tasa BCV actual (Bs. por $):", tasaBCV);
+      if (nueva !== null) {
+        const num = parseFloat(nueva.replace(",", "."));
+        if (!isNaN(num) && num > 0) {
+          tasaBCV = num;
+          localStorage.setItem(TASA_KEY, tasaBCV.toString());
+          document.getElementById("tasa-display").textContent = tasaBCV.toFixed(2);
+          renderizarInventario();
+        }
+      }
+    }
+
+    function renderizarInventario() {
+      const listaEl = document.getElementById("lista-productos");
+      const filtro = document.getElementById("filtro").value.toLowerCase().trim();
+      const items = Object.values(inventario);
+
+      let totalUSD = 0;
+      let totalUnidades = 0;
+
+      items.forEach((p) => {
+        totalUSD += p.cantidad * p.precio;
+        totalUnidades += p.cantidad;
+      });
+
+      document.getElementById("total-usd").textContent = `$${totalUSD.toFixed(2)}`;
+      document.getElementById("total-bs").textContent = `Bs. ${(totalUSD * tasaBCV).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("total-items").textContent = `${items.length} prod. (${totalUnidades} und.)`;
+
+      const filtrados = items
+        .filter((p) => p.nombre.toLowerCase().includes(filtro) || p.codigo.includes(filtro))
+        .reverse();
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = `<p style="text-align:center; color:#6b7280; padding:20px 0; font-size:0.9rem;">No hay productos registrados todavía.</p>`;
+        return;
+      }
+
+      listaEl.innerHTML = filtrados
+        .map((p) => {
+          const subtotal = p.cantidad * p.precio;
+          return `
+            <div class="product-item">
+              <div class="product-info">
+                <h3>${p.nombre}</h3>
+                <div class="product-meta">Cód: ${p.codigo} • Cant: <strong>${p.cantidad}</strong> × $${p.precio.toFixed(2)}</div>
+              </div>
+              <div class="product-numbers">
+                <div class="product-subtotal">$${subtotal.toFixed(2)}</div>
+                <div class="product-actions">
+                  <button class="btn-icon btn-edit" onclick="editarProducto('${p.codigo}')">Editar</button>
+                  <button class="btn-icon btn-del" onclick="eliminarProducto('${p.codigo}')">Borrar</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function exportarCSV() {
+      const items = Object.values(inventario);
+      if (items.length === 0) {
+        alert("No hay datos para exportar.");
+        return;
+      }
+      let csv = "Codigo;Producto;Cantidad;Precio_USD;Subtotal_USD;Subtotal_Bs\n";
+      items.forEach((p) => {
+        const sub = p.cantidad * p.precio;
+        csv += `"${p.codigo}";"${p.nombre}";${p.cantidad};${p.precio.toFixed(2)};${sub.toFixed(2)};${(sub * tasaBCV).toFixed(2)}\n`;
+      });
+      descargarArchivo(csv, `Inventario_Bodega_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
+    }
+
+    function exportarJSON() {
+      const data = JSON.stringify({ tasaBCV, inventario, diccionarioLocal }, null, 2);
+      descargarArchivo(data, `Respaldo_Bodega_${new Date().toISOString().slice(0, 10)}.json`, "application/json");
+    }
+
+    function importarJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.inventario) {
+            inventario = { ...inventario, ...data.inventario };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(inventario));
+          }
+          if (data.diccionarioLocal) {
+            diccionarioLocal = { ...diccionarioLocal, ...data.diccionarioLocal };
+            localStorage.setItem(DICCIONARIO_KEY, JSON.stringify(diccionarioLocal));
+          }
+          if (data.tasaBCV) {
+            tasaBCV = data.tasaBCV;
+            localStorage.setItem(TASA_KEY, tasaBCV.toString());
+            document.getElementById("tasa-display").textContent = tasaBCV.toFixed(2);
+          }
+          renderizarInventario();
+          alert("Respaldo cargado correctamente.");
+        } catch (err) {
+          alert("El archivo JSON no es válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function descargarArchivo(contenido, nombreArchivo, tipo) {
+      const blob = new Blob([contenido], { type: tipo });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nombreArchivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
