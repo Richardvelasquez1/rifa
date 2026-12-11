@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inventario Rápido Bodega</title>
+  <title>Inventario Bodega - Nube GitHub</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
@@ -46,23 +46,38 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      gap: 6px;
     }
 
     .header-top h1 {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
     }
 
-    .bcv-badge {
+    .header-badges {
+      display: flex;
+      gap: 6px;
+    }
+
+    .badge-btn {
       background: rgba(255, 255, 255, 0.2);
       border: 1px solid rgba(255, 255, 255, 0.4);
       color: white;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .sync-status {
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+      opacity: 0.92;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .patrimonio-box {
@@ -82,7 +97,7 @@
     }
 
     .patrimonio-item strong {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
     }
 
@@ -118,22 +133,15 @@
       box-shadow: 0 3px 6px rgba(245, 124, 0, 0.3);
     }
 
-    .btn-scan:active {
-      transform: scale(0.98);
-    }
-
     #scanner-wrapper {
       display: none;
       margin-top: 12px;
       border-radius: 12px;
       overflow: hidden;
       background: #000;
-      position: relative;
     }
 
-    #reader {
-      width: 100%;
-    }
+    #reader { width: 100%; }
 
     .scanner-controls {
       display: flex;
@@ -152,15 +160,8 @@
       cursor: pointer;
     }
 
-    .btn-torch {
-      background: #eab308;
-      color: #000;
-    }
-
-    .btn-close-cam {
-      background: var(--danger);
-      color: white;
-    }
+    .btn-torch { background: #eab308; color: #000; }
+    .btn-close-cam { background: var(--danger); color: white; }
 
     .status-bar {
       font-size: 0.82rem;
@@ -171,26 +172,13 @@
       font-weight: 500;
     }
 
-    .status-loading {
-      display: block;
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .status-found {
-      display: block;
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .status-new {
-      display: block;
-      background: #fef3c7;
-      color: #b45309;
-    }
+    .status-loading { display: block; background: #e0f2fe; color: #0369a1; }
+    .status-found { display: block; background: #dcfce7; color: #15803d; }
+    .status-new { display: block; background: #fef3c7; color: #b45309; }
 
     .form-group {
       margin-top: 12px;
+      position: relative;
     }
 
     label {
@@ -201,10 +189,7 @@
       margin-bottom: 4px;
     }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
+    .input-row { display: flex; gap: 8px; }
 
     input {
       width: 100%;
@@ -218,6 +203,64 @@
     input:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(27, 94, 32, 0.15);
+    }
+
+    /* Lista desplegable flotante al escribir el nombre */
+    .suggestions-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 250;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      border: 1px solid #334155;
+    }
+
+    .suggestion-item {
+      padding: 11px 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:active,
+    .suggestion-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .suggestion-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .suggestion-sub {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .suggestion-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      white-space: nowrap;
     }
 
     .btn-search-code {
@@ -257,9 +300,7 @@
       margin-bottom: 10px;
     }
 
-    .list-header h2 {
-      font-size: 1rem;
-    }
+    .list-header h2 { font-size: 1rem; }
 
     .count-pill {
       background: #e5e7eb;
@@ -278,30 +319,11 @@
       gap: 10px;
     }
 
-    .product-item:last-child {
-      border-bottom: none;
-    }
-
-    .product-info h3 {
-      font-size: 0.95rem;
-      margin-bottom: 3px;
-    }
-
-    .product-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .product-numbers {
-      text-align: right;
-      min-width: 95px;
-    }
-
-    .product-subtotal {
-      font-weight: 800;
-      color: var(--primary);
-      font-size: 0.98rem;
-    }
+    .product-item:last-child { border-bottom: none; }
+    .product-info h3 { font-size: 0.95rem; margin-bottom: 3px; }
+    .product-meta { font-size: 0.78rem; color: var(--muted); }
+    .product-numbers { text-align: right; min-width: 95px; }
+    .product-subtotal { font-weight: 800; color: var(--primary); font-size: 0.98rem; }
 
     .product-actions {
       display: flex;
@@ -319,15 +341,8 @@
       cursor: pointer;
     }
 
-    .btn-edit {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .btn-del {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
+    .btn-edit { background: #e0f2fe; color: #0369a1; }
+    .btn-del { background: #fee2e2; color: #b91c1c; }
 
     .backup-bar {
       display: grid;
@@ -354,7 +369,14 @@
   <header>
     <div class="header-top">
       <h1>📦 Inventario Bodega</h1>
-      <button class="bcv-badge" onclick="cambiarTasaBCV()">BCV: <span id="tasa-display">0.00</span> Bs.</button>
+      <div class="header-badges">
+        <button class="badge-btn" onclick="configurarGitHub()">☁️ GitHub</button>
+        <button class="badge-btn" onclick="cambiarTasaBCV()">BCV: <span id="tasa-display">0.00</span></button>
+      </div>
+    </div>
+    <div class="sync-status">
+      <span id="github-status">⚪ GitHub no configurado (solo local)</span>
+      <button onclick="cargarDesdeGitHub()" style="background:none;border:none;color:white;text-decoration:underline;font-size:0.75rem;cursor:pointer;">↻ Sincronizar</button>
     </div>
     <div class="patrimonio-box">
       <div class="patrimonio-item">
@@ -377,7 +399,7 @@
       <div id="scanner-wrapper">
         <div id="reader"></div>
         <div class="scanner-controls">
-          <button class="btn-small btn-torch" id="btn-torch" onclick="alternarLinterna()">🔦 Linterna</button>
+          <button class="btn-small btn-torch" onclick="alternarLinterna()">🔦 Linterna</button>
           <button class="btn-small btn-close-cam" onclick="detenerEscaner()">✖ Cerrar Cámara</button>
         </div>
       </div>
@@ -394,7 +416,15 @@
 
       <div class="form-group">
         <label for="nombre">Nombre del Producto</label>
-        <input type="text" id="nombre" placeholder="Ej: Aceite Mazeite 1L" />
+        <input
+          type="text"
+          id="nombre"
+          autocomplete="off"
+          placeholder="Escribe para buscar o registrar..."
+          oninput="filtrarSugerenciasNombre()"
+          onfocus="filtrarSugerenciasNombre()"
+        />
+        <div id="sugerencias-nombre" class="suggestions-dropdown"></div>
       </div>
 
       <div class="grid-2">
@@ -431,7 +461,6 @@
   </div>
 
   <script>
-    // Catálogo base precargado de productos en Venezuela (prefijo 759)
     const CATALOGO_VENEZUELA = {
       "7591002000745": "Aceite Mazeite 1L",
       "7591016001105": "Mayonesa Mavesa 445g",
@@ -453,16 +482,278 @@
     const STORAGE_KEY = "bodega_inventario_ve_v1";
     const DICCIONARIO_KEY = "bodega_diccionario_local_v1";
     const TASA_KEY = "bodega_tasa_bcv_v1";
+    const GH_CFG_KEY = "bodega_github_cfg_v1";
 
     let inventario = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
     let diccionarioLocal = JSON.parse(localStorage.getItem(DICCIONARIO_KEY)) || {};
     let tasaBCV = parseFloat(localStorage.getItem(TASA_KEY)) || 50.00;
+    let ghConfig = JSON.parse(localStorage.getItem(GH_CFG_KEY)) || null;
+    let fileSha = null;
     let html5QrCode = null;
     let linternaActiva = false;
 
     document.getElementById("tasa-display").textContent = tasaBCV.toFixed(2);
     renderizarInventario();
+    if (ghConfig && ghConfig.token) {
+      cargarDesdeGitHub();
+    }
 
+    // Cerrar desplegable al tocar fuera o pulsar Escape
+    document.addEventListener("click", (e) => {
+      const box = document.getElementById("sugerencias-nombre");
+      const input = document.getElementById("nombre");
+      if (!box.contains(e.target) && e.target !== input) {
+        box.style.display = "none";
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("sugerencias-nombre").style.display = "none";
+      }
+    });
+
+    // --- BÚSQUEDA DESPLEGABLE EN "NOMBRE DEL PRODUCTO" ---
+    function obtenerCandidatosProductos() {
+      const mapa = new Map();
+
+      // Prioridad 1: productos ya guardados en inventario
+      Object.values(inventario).forEach((item) => {
+        if (!item || !item.nombre) return;
+        mapa.set(item.codigo, {
+          codigo: item.codigo,
+          nombre: item.nombre,
+          cantidad: item.cantidad,
+          precio: item.precio,
+          origen: "Inventario"
+        });
+      });
+
+      // Prioridad 2: diccionario aprendido
+      Object.entries(diccionarioLocal).forEach(([codigo, nombre]) => {
+        if (!mapa.has(codigo) && nombre) {
+          mapa.set(codigo, {
+            codigo,
+            nombre,
+            cantidad: "",
+            precio: "",
+            origen: "Catálogo"
+          });
+        }
+      });
+
+      // Prioridad 3: catálogo base Venezuela
+      Object.entries(CATALOGO_VENEZUELA).forEach(([codigo, nombre]) => {
+        if (!mapa.has(codigo) && nombre) {
+          mapa.set(codigo, {
+            codigo,
+            nombre,
+            cantidad: "",
+            precio: "",
+            origen: "Base VE"
+          });
+        }
+      });
+
+      return Array.from(mapa.values());
+    }
+
+    function filtrarSugerenciasNombre() {
+      const texto = document.getElementById("nombre").value.toLowerCase().trim();
+      const dropdown = document.getElementById("sugerencias-nombre");
+
+      if (!texto) {
+        dropdown.style.display = "none";
+        return;
+      }
+
+      const terminos = texto.split(/\s+/);
+      const coincidencias = obtenerCandidatosProductos()
+        .filter((p) => {
+          const hay = `${p.nombre} ${p.codigo}`.toLowerCase();
+          return terminos.every((t) => hay.includes(t));
+        })
+        .slice(0, 15);
+
+      if (coincidencias.length === 0) {
+        dropdown.style.display = "none";
+        return;
+      }
+
+      dropdown.innerHTML = coincidencias
+        .map((p) => {
+          const detallePrecio = p.precio !== "" ? ` • $${Number(p.precio).toFixed(2)}` : "";
+          const detalleCant = p.cantidad !== "" ? ` • Cant: ${p.cantidad}` : "";
+          return `
+            <div class="suggestion-item" onclick="seleccionarSugerencia('${encodeURIComponent(p.codigo)}')">
+              <div>
+                <div class="suggestion-title">${escaparHTML(p.nombre)}</div>
+                <div class="suggestion-sub">Cód: ${escaparHTML(p.codigo)}${detalleCant}${detallePrecio}</div>
+              </div>
+              <span class="suggestion-badge">${p.origen}</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      dropdown.style.display = "block";
+    }
+
+    function seleccionarSugerencia(codigoEncoded) {
+      const codigo = decodeURIComponent(codigoEncoded);
+      const itemInv = inventario[codigo];
+      const nombreCatalogo = itemInv?.nombre || diccionarioLocal[codigo] || CATALOGO_VENEZUELA[codigo] || "";
+
+      document.getElementById("codigo").value = codigo;
+      document.getElementById("nombre").value = nombreCatalogo;
+      document.getElementById("cantidad").value = itemInv ? itemInv.cantidad : "";
+      document.getElementById("precio").value = itemInv ? itemInv.precio : "";
+      document.getElementById("sugerencias-nombre").style.display = "none";
+
+      mostrarEstado(
+        itemInv
+          ? `✔ Seleccionado de tu inventario (${codigo})`
+          : `✔ Seleccionado del catálogo (${codigo})`,
+        "status-found"
+      );
+      document.getElementById("cantidad").focus();
+    }
+
+    function escaparHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // --- FUNCIONES DE SINCRONIZACIÓN CON GITHUB API ---
+    function configurarGitHub() {
+      const owner = prompt("Usuario de GitHub:", ghConfig?.owner || "richardvelasquez1");
+      if (!owner) return;
+      const repo = prompt("Nombre del repositorio en GitHub:", ghConfig?.repo || "");
+      if (!repo) return;
+      const path = prompt("Ruta del archivo JSON en el repo:", ghConfig?.path || "inventario.json");
+      if (!path) return;
+      const token = prompt("Personal Access Token (github_pat_...):", ghConfig?.token || "");
+      if (!token) return;
+
+      ghConfig = { owner: owner.trim(), repo: repo.trim(), path: path.trim(), token: token.trim() };
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
+      cargarDesdeGitHub();
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    function base64ToUtf8(b64) {
+      return decodeURIComponent(escape(atob(b64.replace(/\s/g, ""))));
+    }
+
+    async function cargarDesdeGitHub() {
+      if (!ghConfig || !ghConfig.token) {
+        document.getElementById("github-status").textContent = "⚪ GitHub no configurado (solo local)";
+        return;
+      }
+      const statusEl = document.getElementById("github-status");
+      statusEl.textContent = "⏳ Leyendo base de datos en GitHub...";
+
+      try {
+        const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${ghConfig.path}?t=${Date.now()}`;
+        const res = await fetch(url, {
+          headers: {
+            "Authorization": `Bearer ${ghConfig.token}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+
+        if (res.status === 404) {
+          fileSha = null;
+          statusEl.textContent = "🟡 Archivo nuevo en GitHub (se creará al guardar)";
+          await guardarEnGitHub();
+          return;
+        }
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        fileSha = data.sha;
+        const contenido = JSON.parse(base64ToUtf8(data.content));
+
+        if (contenido.inventario) {
+          inventario = { ...contenido.inventario, ...inventario };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(inventario));
+        }
+        if (contenido.diccionarioLocal) {
+          diccionarioLocal = { ...contenido.diccionarioLocal, ...diccionarioLocal };
+          localStorage.setItem(DICCIONARIO_KEY, JSON.stringify(diccionarioLocal));
+        }
+        if (contenido.tasaBCV) {
+          tasaBCV = contenido.tasaBCV;
+          localStorage.setItem(TASA_KEY, tasaBCV.toString());
+          document.getElementById("tasa-display").textContent = tasaBCV.toFixed(2);
+        }
+
+        renderizarInventario();
+        statusEl.textContent = "🟢 Conectado a GitHub (" + ghConfig.path + ")";
+      } catch (err) {
+        statusEl.textContent = "🔴 Error al conectar GitHub (revisa token/repo)";
+      }
+    }
+
+    async function guardarEnGitHub() {
+      if (!ghConfig || !ghConfig.token) return;
+      const statusEl = document.getElementById("github-status");
+      statusEl.textContent = "⏳ Subiendo cambios a GitHub...";
+
+      try {
+        const getUrl = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${ghConfig.path}?t=${Date.now()}`;
+        const checkRes = await fetch(getUrl, {
+          headers: {
+            "Authorization": `Bearer ${ghConfig.token}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (checkRes.ok) {
+          const currentData = await checkRes.json();
+          fileSha = currentData.sha;
+        }
+
+        const payloadObj = {
+          actualizado: new Date().toISOString(),
+          tasaBCV,
+          inventario,
+          diccionarioLocal
+        };
+
+        const body = {
+          message: `Actualizar inventario bodega (${Object.keys(inventario).length} productos)`,
+          content: utf8ToBase64(JSON.stringify(payloadObj, null, 2))
+        };
+        if (fileSha) body.sha = fileSha;
+
+        const putUrl = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${ghConfig.path}`;
+        const putRes = await fetch(putUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${ghConfig.token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        const putData = await putRes.json();
+        fileSha = putData.content.sha;
+        statusEl.textContent = "🟢 Guardado en GitHub (" + new Date().toLocaleTimeString("es-VE") + ")";
+      } catch (err) {
+        statusEl.textContent = "⚠️ Guardado local (sin conexión a GitHub)";
+      }
+    }
+
+    // --- ESCÁNER Y LÓGICA DE PRODUCTOS ---
     function emitirPitido() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -519,9 +810,7 @@
     async function detenerEscaner() {
       const wrapper = document.getElementById("scanner-wrapper");
       if (html5QrCode && html5QrCode.isScanning) {
-        try {
-          await html5QrCode.stop();
-        } catch (e) {}
+        try { await html5QrCode.stop(); } catch (e) {}
       }
       wrapper.style.display = "none";
     }
@@ -530,9 +819,7 @@
       if (!html5QrCode || !html5QrCode.isScanning) return;
       try {
         linternaActiva = !linternaActiva;
-        await html5QrCode.applyVideoConstraints({
-          advanced: [{ torch: linternaActiva }]
-        });
+        await html5QrCode.applyVideoConstraints({ advanced: [{ torch: linternaActiva }] });
       } catch (e) {
         alert("La linterna no está disponible en este navegador.");
       }
@@ -540,25 +827,18 @@
 
     function buscarProductoManual() {
       const code = document.getElementById("codigo").value.trim();
-      if (!code) {
-        alert("Escribe o escanea un código de barras primero.");
-        return;
-      }
+      if (!code) return alert("Escribe o escanea un código de barras primero.");
       procesarCodigo(code);
     }
 
     function obtenerVariantesCodigo(codigo) {
       const limpio = codigo.replace(/\D/g, "");
       const variantes = [limpio];
-      if (limpio.length === 12) {
-        variantes.push("0" + limpio);
-      } else if (limpio.length === 13 && limpio.startsWith("0")) {
-        variantes.push(limpio.substring(1));
-      }
+      if (limpio.length === 12) variantes.push("0" + limpio);
+      else if (limpio.length === 13 && limpio.startsWith("0")) variantes.push(limpio.substring(1));
       return variantes;
     }
 
-    // Consulta con límite de tiempo (3 segundos) para que no se quede pegado con mala señal
     async function consultarEndpointConTimeout(url, ms = 3000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
@@ -572,9 +852,7 @@
           const nombreProd = p.product_name_es || p.product_name || p.generic_name || "";
           const marca = p.brands ? ` (${p.brands.split(",")[0].trim()})` : "";
           const cantEnvase = p.quantity ? ` ${p.quantity}` : "";
-          if (nombreProd) {
-            return `${nombreProd}${marca}${cantEnvase}`.trim();
-          }
+          if (nombreProd) return `${nombreProd}${marca}${cantEnvase}`.trim();
         }
       } catch (e) {
         clearTimeout(timer);
@@ -586,8 +864,8 @@
       const variantes = obtenerVariantesCodigo(codigoRaw);
       const codigoPrincipal = variantes[0];
       document.getElementById("codigo").value = codigoPrincipal;
+      document.getElementById("sugerencias-nombre").style.display = "none";
 
-      // 1. Revisar en inventario actual
       for (const v of variantes) {
         if (inventario[v]) {
           document.getElementById("codigo").value = v;
@@ -600,7 +878,6 @@
         }
       }
 
-      // 2. Revisar en diccionario aprendido por el usuario + catálogo Venezuela
       for (const v of variantes) {
         const nombreGuardado = diccionarioLocal[v] || CATALOGO_VENEZUELA[v];
         if (nombreGuardado) {
@@ -614,7 +891,6 @@
         }
       }
 
-      // 3. Buscar en paralelo en APIs externas con timeout de 3 segundos
       mostrarEstado(`⏳ Buscando código ${codigoPrincipal} en red (máx. 3s)...`, "status-loading");
       document.getElementById("nombre").value = "";
       document.getElementById("cantidad").value = "";
@@ -623,7 +899,8 @@
       const endpoints = [
         "https://ve.openfoodfacts.org/api/v2/product/",
         "https://world.openfoodfacts.org/api/v2/product/",
-        "https://world.openproductsfacts.org/api/v2/product/"
+        "https://world.openproductsfacts.org/api/v2/product/",
+        "https://world.openbeautyfacts.org/api/v2/product/"
       ];
 
       const promesas = [];
@@ -642,7 +919,6 @@
         const hallado = await Promise.any(promesas);
         document.getElementById("codigo").value = hallado.codigo;
         document.getElementById("nombre").value = hallado.nombre;
-        // Guardar en diccionario local para futuras lecturas offline
         diccionarioLocal[hallado.codigo] = hallado.nombre;
         localStorage.setItem(DICCIONARIO_KEY, JSON.stringify(diccionarioLocal));
         mostrarEstado(`🌐 Encontrado en línea (${hallado.codigo})`, "status-found");
@@ -659,20 +935,16 @@
       bar.className = "status-bar " + clase;
     }
 
-    function guardarProducto() {
+    async function guardarProducto() {
       const codigo = document.getElementById("codigo").value.trim();
       const nombre = document.getElementById("nombre").value.trim();
       const cantidad = parseFloat(document.getElementById("cantidad").value);
       const precio = parseFloat(document.getElementById("precio").value);
 
-      if (!codigo || !nombre) {
-        alert("Debes ingresar el código y el nombre del producto.");
-        return;
-      }
-      if (isNaN(cantidad) || cantidad < 0 || isNaN(precio) || precio < 0) {
-        alert("Ingresa una cantidad y un precio válidos.");
-        return;
-      }
+      if (!codigo || !nombre) return alert("Debes ingresar el código y el nombre del producto.");
+      if (isNaN(cantidad) || cantidad < 0 || isNaN(precio) || precio < 0) return alert("Ingresa una cantidad y un precio válidos.");
+
+      document.getElementById("sugerencias-nombre").style.display = "none";
 
       inventario[codigo] = {
         codigo,
@@ -681,8 +953,6 @@
         precio,
         actualizado: new Date().toLocaleDateString("es-VE")
       };
-
-      // Aprender código en el diccionario local del teléfono
       diccionarioLocal[codigo] = nombre;
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(inventario));
@@ -692,9 +962,10 @@
       document.getElementById("nombre").value = "";
       document.getElementById("cantidad").value = "";
       document.getElementById("precio").value = "";
-      mostrarEstado(`✅ "${nombre}" guardado en el inventario.`, "status-found");
+      mostrarEstado(`✅ "${nombre}" guardado.`, "status-found");
 
       renderizarInventario();
+      await guardarEnGitHub();
     }
 
     function editarProducto(codigo) {
@@ -704,21 +975,23 @@
       document.getElementById("nombre").value = item.nombre;
       document.getElementById("cantidad").value = item.cantidad;
       document.getElementById("precio").value = item.precio;
+      document.getElementById("sugerencias-nombre").style.display = "none";
       mostrarEstado(`✏️ Editando: ${item.nombre}`, "status-loading");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function eliminarProducto(codigo) {
+    async function eliminarProducto(codigo) {
       const item = inventario[codigo];
       if (!item) return;
       if (confirm(`¿Eliminar "${item.nombre}" del inventario?`)) {
         delete inventario[codigo];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(inventario));
         renderizarInventario();
+        await guardarEnGitHub();
       }
     }
 
-    function cambiarTasaBCV() {
+    async function cambiarTasaBCV() {
       const nueva = prompt("Ingresa la tasa BCV actual (Bs. por $):", tasaBCV);
       if (nueva !== null) {
         const num = parseFloat(nueva.replace(",", "."));
@@ -727,6 +1000,7 @@
           localStorage.setItem(TASA_KEY, tasaBCV.toString());
           document.getElementById("tasa-display").textContent = tasaBCV.toFixed(2);
           renderizarInventario();
+          await guardarEnGitHub();
         }
       }
     }
@@ -763,14 +1037,14 @@
           return `
             <div class="product-item">
               <div class="product-info">
-                <h3>${p.nombre}</h3>
-                <div class="product-meta">Cód: ${p.codigo} • Cant: <strong>${p.cantidad}</strong> × $${p.precio.toFixed(2)}</div>
+                <h3>${escaparHTML(p.nombre)}</h3>
+                <div class="product-meta">Cód: ${escaparHTML(p.codigo)} • Cant: <strong>${p.cantidad}</strong> × $${p.precio.toFixed(2)}</div>
               </div>
               <div class="product-numbers">
                 <div class="product-subtotal">$${subtotal.toFixed(2)}</div>
                 <div class="product-actions">
-                  <button class="btn-icon btn-edit" onclick="editarProducto('${p.codigo}')">Editar</button>
-                  <button class="btn-icon btn-del" onclick="eliminarProducto('${p.codigo}')">Borrar</button>
+                  <button class="btn-icon btn-edit" onclick="editarProducto('${encodeURIComponent(p.codigo)}')">Editar</button>
+                  <button class="btn-icon btn-del" onclick="eliminarProducto('${encodeURIComponent(p.codigo)}')">Borrar</button>
                 </div>
               </div>
             </div>
@@ -781,10 +1055,7 @@
 
     function exportarCSV() {
       const items = Object.values(inventario);
-      if (items.length === 0) {
-        alert("No hay datos para exportar.");
-        return;
-      }
+      if (items.length === 0) return alert("No hay datos para exportar.");
       let csv = "Codigo;Producto;Cantidad;Precio_USD;Subtotal_USD;Subtotal_Bs\n";
       items.forEach((p) => {
         const sub = p.cantidad * p.precio;
@@ -798,11 +1069,11 @@
       descargarArchivo(data, `Respaldo_Bodega_${new Date().toISOString().slice(0, 10)}.json`, "application/json");
     }
 
-    function importarJSON(event) {
+    async function importarJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = async function (e) {
         try {
           const data = JSON.parse(e.target.result);
           if (data.inventario) {
@@ -819,7 +1090,8 @@
             document.getElementById("tasa-display").textContent = tasaBCV.toFixed(2);
           }
           renderizarInventario();
-          alert("Respaldo cargado correctamente.");
+          await guardarEnGitHub();
+          alert("Respaldo cargado y sincronizado.");
         } catch (err) {
           alert("El archivo JSON no es válido.");
         }
