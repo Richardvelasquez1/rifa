@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inventario Bodega - Nube GitHub</title>
+  <title>Inventario Bodega - Nube GitHub y Habladores</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
     :root {
       --primary: #1b5e20;
@@ -205,7 +206,6 @@
       box-shadow: 0 0 0 2px rgba(27, 94, 32, 0.15);
     }
 
-    /* Lista desplegable flotante al escribir el nombre */
     .suggestions-dropdown {
       display: none;
       position: absolute;
@@ -232,27 +232,11 @@
       gap: 8px;
     }
 
-    .suggestion-item:last-child {
-      border-bottom: none;
-    }
-
+    .suggestion-item:last-child { border-bottom: none; }
     .suggestion-item:active,
-    .suggestion-item:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .suggestion-title {
-      font-size: 0.92rem;
-      font-weight: 600;
-      line-height: 1.25;
-    }
-
-    .suggestion-sub {
-      font-size: 0.74rem;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-
+    .suggestion-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .suggestion-title { font-size: 0.92rem; font-weight: 600; line-height: 1.25; }
+    .suggestion-sub { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
     .suggestion-badge {
       font-size: 0.72rem;
       font-weight: 700;
@@ -298,16 +282,29 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .list-header h2 { font-size: 1rem; }
 
     .count-pill {
       background: #e5e7eb;
-      padding: 3px 9px;
+      padding: 4px 9px;
       border-radius: 12px;
       font-size: 0.8rem;
       font-weight: 700;
+    }
+
+    .btn-print-all {
+      background: #ffde00;
+      color: #111111;
+      border: 1.5px solid #ca8a04;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .product-item {
@@ -322,7 +319,7 @@
     .product-item:last-child { border-bottom: none; }
     .product-info h3 { font-size: 0.95rem; margin-bottom: 3px; }
     .product-meta { font-size: 0.78rem; color: var(--muted); }
-    .product-numbers { text-align: right; min-width: 95px; }
+    .product-numbers { text-align: right; min-width: 105px; }
     .product-subtotal { font-weight: 800; color: var(--primary); font-size: 0.98rem; }
 
     .product-actions {
@@ -361,6 +358,115 @@
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+    }
+
+    /* --- DISEÑO DE HABLADOR EXACTO: 5.5cm ANCHO x 4cm ALTO --- */
+    .hablador-card {
+      width: 5.5cm;
+      height: 4cm;
+      background: #ffffff;
+      border: 1.5px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .hablador-top {
+      background: #e5d0c3;
+      color: #231f20;
+      text-align: center;
+      font-weight: 800;
+      font-size: 9.5pt;
+      padding: 2mm 2mm;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #231f20;
+      line-height: 1.1;
+      min-height: 0.95cm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+
+    .hablador-body {
+      display: grid;
+      grid-template-columns: 34% 66%;
+      flex: 1;
+    }
+
+    .hablador-ref {
+      background: #f3f4f6;
+      color: #231f20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11pt;
+      border-right: 1.5px solid #231f20;
+    }
+
+    .hablador-price {
+      background: #ffde00;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 24pt;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .hablador-barcode-box {
+      background: #ffffff;
+      border-top: 1px dashed #6b7280;
+      height: 1.05cm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1mm 2mm;
+    }
+
+    .hablador-barcode-box svg {
+      width: 100%;
+      height: 0.92cm;
+      display: block;
+    }
+
+    /* Hoja exclusiva de impresión */
+    #print-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        margin: 0.8cm;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #print-sheet,
+      #print-sheet * {
+        visibility: visible;
+      }
+      #print-sheet {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, 5.5cm);
+        gap: 0.25cm;
+        justify-content: center;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+      }
+      .hablador-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
     }
   </style>
 </head>
@@ -444,7 +550,10 @@
     <div class="card">
       <div class="list-header">
         <h2>Productos en Estante</h2>
-        <span class="count-pill" id="total-items">0 ítems</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn-print-all" onclick="imprimirTodosHabladores()">🖨️ Imprimir Habladores</button>
+          <span class="count-pill" id="total-items">0 ítems</span>
+        </div>
       </div>
 
       <input type="text" id="filtro" placeholder="🔎 Filtrar por nombre o código..." oninput="renderizarInventario()" style="margin-bottom: 10px;" />
@@ -459,6 +568,9 @@
       </div>
     </div>
   </div>
+
+  <!-- HOJA DE IMPRESIÓN EN LOTE (4cm x 5.5cm) -->
+  <div id="print-sheet"></div>
 
   <script>
     const CATALOGO_VENEZUELA = {
@@ -498,7 +610,6 @@
       cargarDesdeGitHub();
     }
 
-    // Cerrar desplegable al tocar fuera o pulsar Escape
     document.addEventListener("click", (e) => {
       const box = document.getElementById("sugerencias-nombre");
       const input = document.getElementById("nombre");
@@ -513,11 +624,121 @@
       }
     });
 
+    // --- GENERADOR DE HABLADORES EN LOTE (5.5cm x 4cm) ---
+    function abreviarNombreHablador(nombre) {
+      const reglas = [
+        [/\bmayonesa\b/gi, "MAY."],
+        [/\bmargarina\b/gi, "MARG."],
+        [/\bmantequilla\b/gi, "MANT."],
+        [/\bharina\b/gi, "HAR."],
+        [/\bsalsa de tomate\b/gi, "SALSA TOM."],
+        [/\bleche en polvo\b/gi, "LECHE"],
+        [/\bdetergente\b/gi, "DET."],
+        [/\brefresco\b/gi, "REF."],
+        [/\bgalletas?\b/gi, "GALL."],
+        [/\btradicional\b/gi, "TRAD."],
+        [/\bcl[aá]sico\b/gi, "CLAS."]
+      ];
+      let corto = nombre.trim();
+      reglas.forEach(([regex, rep]) => {
+        corto = corto.replace(regex, rep);
+      });
+      return corto.toUpperCase();
+    }
+
+    function formatearPrecioHablador(precio) {
+      const num = Number(precio) || 0;
+      const str = (Math.round(num * 100) % 10 === 0) ? num.toFixed(1) : num.toFixed(2);
+      return str.replace(".", ",");
+    }
+
+    function construirHTMLHablador(nombreCorto, precio, codigo, incluirBarcode, idSvg) {
+      const precioFmt = formatearPrecioHablador(precio);
+      const barcodeHTML = incluirBarcode && codigo
+        ? `<div class="hablador-barcode-box"><svg id="${idSvg}"></svg></div>`
+        : "";
+
+      return `
+        <div class="hablador-card">
+          <div class="hablador-top">${escaparHTML(nombreCorto || "PRODUCTO")}</div>
+          <div class="hablador-body">
+            <div class="hablador-ref">REF</div>
+            <div class="hablador-price">${precioFmt}</div>
+          </div>
+          ${barcodeHTML}
+        </div>
+      `;
+    }
+
+    function dibujarBarcodeEnSvg(idSvg, codigo) {
+      const svgEl = document.getElementById(idSvg);
+      if (!svgEl || !codigo) return;
+      const soloDigitos = codigo.replace(/\D/g, "");
+      const formato = soloDigitos.length === 13 ? "EAN13" : "CODE128";
+      try {
+        JsBarcode(svgEl, codigo, {
+          format: formato,
+          lineColor: "#000000",
+          background: "#ffffff",
+          width: 1.4,
+          height: 24,
+          displayValue: true,
+          fontSize: 9,
+          margin: 1
+        });
+      } catch (e) {
+        JsBarcode(svgEl, codigo, {
+          format: "CODE128",
+          lineColor: "#000000",
+          background: "#ffffff",
+          width: 1.3,
+          height: 24,
+          displayValue: true,
+          fontSize: 9,
+          margin: 1
+        });
+      }
+    }
+
+    function imprimirTodosHabladores() {
+      const filtro = document.getElementById("filtro").value.toLowerCase().trim();
+      const items = Object.values(inventario).filter(
+        (p) => p.nombre.toLowerCase().includes(filtro) || p.codigo.includes(filtro)
+      );
+
+      if (items.length === 0) {
+        alert("No hay productos en la lista para imprimir habladores.");
+        return;
+      }
+
+      const incluirBarcode = confirm(
+        `Se prepararán ${items.length} habladores (5,5 cm × 4 cm).\n¿Incluir el código de barras escaneable en cada etiqueta?`
+      );
+
+      const sheet = document.getElementById("print-sheet");
+      sheet.innerHTML = items
+        .map((p, idx) =>
+          construirHTMLHablador(
+            abreviarNombreHablador(p.nombre),
+            p.precio,
+            p.codigo,
+            incluirBarcode,
+            `print-all-svg-${idx}`
+          )
+        )
+        .join("");
+
+      if (incluirBarcode) {
+        items.forEach((p, idx) => dibujarBarcodeEnSvg(`print-all-svg-${idx}`, p.codigo));
+      }
+
+      setTimeout(() => window.print(), 200);
+    }
+
     // --- BÚSQUEDA DESPLEGABLE EN "NOMBRE DEL PRODUCTO" ---
     function obtenerCandidatosProductos() {
       const mapa = new Map();
 
-      // Prioridad 1: productos ya guardados en inventario
       Object.values(inventario).forEach((item) => {
         if (!item || !item.nombre) return;
         mapa.set(item.codigo, {
@@ -529,29 +750,15 @@
         });
       });
 
-      // Prioridad 2: diccionario aprendido
       Object.entries(diccionarioLocal).forEach(([codigo, nombre]) => {
         if (!mapa.has(codigo) && nombre) {
-          mapa.set(codigo, {
-            codigo,
-            nombre,
-            cantidad: "",
-            precio: "",
-            origen: "Catálogo"
-          });
+          mapa.set(codigo, { codigo, nombre, cantidad: "", precio: "", origen: "Catálogo" });
         }
       });
 
-      // Prioridad 3: catálogo base Venezuela
       Object.entries(CATALOGO_VENEZUELA).forEach(([codigo, nombre]) => {
         if (!mapa.has(codigo) && nombre) {
-          mapa.set(codigo, {
-            codigo,
-            nombre,
-            cantidad: "",
-            precio: "",
-            origen: "Base VE"
-          });
+          mapa.set(codigo, { codigo, nombre, cantidad: "", precio: "", origen: "Base VE" });
         }
       });
 
@@ -611,9 +818,7 @@
       document.getElementById("sugerencias-nombre").style.display = "none";
 
       mostrarEstado(
-        itemInv
-          ? `✔ Seleccionado de tu inventario (${codigo})`
-          : `✔ Seleccionado del catálogo (${codigo})`,
+        itemInv ? `✔ Seleccionado de tu inventario (${codigo})` : `✔ Seleccionado del catálogo (${codigo})`,
         "status-found"
       );
       document.getElementById("cantidad").focus();
@@ -968,7 +1173,8 @@
       await guardarEnGitHub();
     }
 
-    function editarProducto(codigo) {
+    function editarProducto(codigoEncoded) {
+      const codigo = decodeURIComponent(codigoEncoded);
       const item = inventario[codigo];
       if (!item) return;
       document.getElementById("codigo").value = item.codigo;
@@ -980,7 +1186,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function eliminarProducto(codigo) {
+    async function eliminarProducto(codigoEncoded) {
+      const codigo = decodeURIComponent(codigoEncoded);
       const item = inventario[codigo];
       if (!item) return;
       if (confirm(`¿Eliminar "${item.nombre}" del inventario?`)) {
@@ -1034,6 +1241,7 @@
       listaEl.innerHTML = filtrados
         .map((p) => {
           const subtotal = p.cantidad * p.precio;
+          const codEnc = encodeURIComponent(p.codigo);
           return `
             <div class="product-item">
               <div class="product-info">
@@ -1043,8 +1251,8 @@
               <div class="product-numbers">
                 <div class="product-subtotal">$${subtotal.toFixed(2)}</div>
                 <div class="product-actions">
-                  <button class="btn-icon btn-edit" onclick="editarProducto('${encodeURIComponent(p.codigo)}')">Editar</button>
-                  <button class="btn-icon btn-del" onclick="eliminarProducto('${encodeURIComponent(p.codigo)}')">Borrar</button>
+                  <button class="btn-icon btn-edit" onclick="editarProducto('${codEnc}')">Editar</button>
+                  <button class="btn-icon btn-del" onclick="eliminarProducto('${codEnc}')">Borrar</button>
                 </div>
               </div>
             </div>
